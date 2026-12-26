@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Editor and local environment
+.idea/
+.vscode/
+.DS_Store
+.env
+.env.*
+
+# Private measurements, drafts, fitting projects and exports
+/private/
+/measurements/
+/exports/
+*.blend
+*.blend1
+*.zprj
+*.clothcraft.json
