@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580mm" height="768mm" viewBox="0 0 580 768">
+<title>Pattern Inspector · Контрольный чертёж прямой юбки</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#152b33">
+<text x="18" y="24" font-size="5" letter-spacing="1" fill="#11746c">PATTERN INSPECTOR    /    1:1</text>
+<text x="18" y="39" font-size="9" font-weight="bold">Прямая юбка</text>
+<text x="18" y="51" font-size="4.5">Линии швов без припусков и пояса. Посадка требует примерки.</text>
+<text x="18" y="61" font-size="4.5">Пунктиром показаны линия бёдер и растворы вытачек.</text>
+<rect id="calibration" x="512" y="14" width="50" height="50" stroke="#152b33" stroke-width=".25" fill="none"/>
+<text x="537" y="41" font-size="4" text-anchor="middle">50 × 50 мм</text>
+<path d="M 18 75 H 562" stroke="#11746c" stroke-width=".3"/>
+<text x="18" y="89" font-size="5">01   ПЕРЕД   /   половина со сгибом</text>
+<path d="M 18.000000 102.000000 L 113.000000 102.000000 L 128.000000 192.000000 L 143.000000 102.000000 L 238.000000 102.000000 C 238.000000 168.666667 268.000000 235.333333 268.000000 302.000000 L 268.000000 749.325498 L 18.000000 749.325498 Z" fill="none" stroke="#152b33" stroke-width=".38"/>
+<path d="M 18.000000 302.000000 L 268.000000 302.000000" fill="none" stroke="#11746c" stroke-width=".26" stroke-dasharray="4 2"/>
+<path d="M 113.000000 102.000000 L 143.000000 102.000000" stroke="#a55734" stroke-width=".24" stroke-dasharray="1 1"/>
+<text x="294.0" y="89" font-size="5">02   СПИНКА   /   половина</text>
+<path d="M 294.000000 102.000000 L 354.000000 102.000000 L 366.500000 232.000000 L 379.000000 102.000000 L 439.000000 102.000000 L 451.500000 212.000000 L 464.000000 102.000000 L 524.000000 102.000000 C 524.000000 168.666667 554.000000 235.333333 554.000000 302.000000 L 554.000000 749.325498 L 294.000000 749.325498 Z" fill="none" stroke="#152b33" stroke-width=".38"/>
+<path d="M 294.000000 302.000000 L 554.000000 302.000000" fill="none" stroke="#11746c" stroke-width=".26" stroke-dasharray="4 2"/>
+<path d="M 354.000000 102.000000 L 379.000000 102.000000" stroke="#a55734" stroke-width=".24" stroke-dasharray="1 1"/>
+<path d="M 439.000000 102.000000 L 464.000000 102.000000" stroke="#a55734" stroke-width=".24" stroke-dasharray="1 1"/>
+</g></svg>

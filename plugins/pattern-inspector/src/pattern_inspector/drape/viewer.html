@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern Inspector · Драпировка</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef1ee;color:#153a3c;font:15px/1.48 system-ui,sans-serif}
+main{max-width:1210px;margin:auto;padding:24px clamp(16px,3vw,40px)}
+header,.row,nav,.track{display:flex;align-items:center;gap:9px}
+header,.row{justify-content:space-between}
+header{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;border-bottom:1px solid #becfca;padding-bottom:15px}
+.brand{display:flex;align-items:center;gap:11px}
+h1{font:normal clamp(28px,3.6vw,46px)/1.14 Georgia,serif;margin:22px 0 25px;letter-spacing:-.035em}
+section{display:grid;grid-template-columns:minmax(0,1fr) 338px;gap:20px}
+article,aside{border:1px solid #d0dcd7;border-radius:16px;background:white;overflow:hidden}
+article{display:flex;flex-direction:column}
+nav{flex-wrap:wrap;padding:15px;justify-content:center;border-bottom:1px solid #e6edeb}
+button{cursor:pointer;color:inherit;border:1px solid #d7e1dc;background:#fff;font:inherit;font-size:14px;font-weight:550;border-radius:9px;padding:8px 13px}
+button:hover{border-color:#208878}
+button[aria-pressed=true],#play{background:#126a65;color:white;border-color:#126a65}
+.stage{position:relative;background:radial-gradient(ellipse at center,#fff 16%,#f3f6f3 97%);flex:auto}
+canvas{display:block;cursor:grab;width:100%;height:100%;min-height:480px;position:absolute;top:0;left:0;touch-action:none}
+.stage{min-height:clamp(490px,58vh,660px)}
+canvas:active{cursor:grabbing}
+.track{padding:14px 18px;border-top:1px solid #e4e9e5}
+input{min-width:50px;flex:1;accent-color:#147a70}
+output,dd,strong{font-variant-numeric:tabular-nums}
+output{font-size:13px}
+aside{padding:23px}
+h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 13px;color:#50817a}
+h2:not(:first-child){margin-top:23px}
+p{margin:8px 0}
+dl{margin:0}
+dl>div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #e5ebe7;gap:12px}
+dd{margin:0;white-space:nowrap;font-weight:650}
+aside .row{gap:6px;padding:3px 0 9px}
+aside .row button{padding-inline:8px;flex:1}
+.small,footer{font-size:13px;color:#536a69}
+footer{margin:17px 0}
+#state{font-weight:650}
+.note{background:#f7f3e8;padding:12px 14px;border-radius:9px;color:#735029;font-size:14px;margin:12px 0}
+#legend{width:min(65%,295px);position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:11px;pointer-events:none}
+#legend div{height:7px;border-radius:3px;background:linear-gradient(90deg,#244a6f,#1f999a 20%,#f0c45f 50%,#d74436)}
+#legend span{display:inline-block}
+#legend span:last-child{float:right}
+#legend span:nth-child(2){position:absolute;left:48%}
+#hint{text-align:center;padding:10px 4px 0}
+@media(max-width:880px){section{grid-template-columns:1fr}aside{padding:18px}header{font-size:10px}
+main{padding-top:15px}.stage,canvas{min-height:400px}.track{padding:12px 8px}nav{padding:10px;gap:5px}button{padding:7px 9px}}
+</style>
+<main>
+<header><span class="brand"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="#126a65" stroke-width="1.6"><path d="M3 4Q14 8 25 4L27 24Q14 28 1 24Z M8 6L11 17L12 7 M20 6L17 17L16 7"/></svg>Pattern Inspector</span><span>3D · 01</span></header>
+<h1>Драпировка прямой юбки</h1>
+<section>
+<article>
+<nav aria-label="Режим просмотра">
+<button id="cloth" aria-pressed="true">Ткань</button>
+<button id="heat" aria-pressed="false">Растяжение</button>
+<button id="wire" aria-pressed="false">Сетка</button>
+<button id="dummy" aria-pressed="true">Манекен</button>
+</nav>
+<div class="stage">
+<canvas id="stage" aria-label="Вращайте юбку мышью или пальцем. Стрелки вправо и влево меняют ракурс." tabindex="0"></canvas>
+<div id="legend" hidden><div></div><span>0%</span><span>5%</span><span>10%+</span></div>
+</div>
+<div class="track">
+<button id="play">Пуск</button>
+<input aria-label="Время симуляции" type="range" min="0" step="1" id="frame">
+<output id="time"></output>
+</div>
+</article>
+<aside>
+<h2>Ракурс</h2>
+<div class="row"><button data-angle="0">Перед</button><button data-angle="90">Сбоку</button><button data-angle="180">Спинка</button></div>
+<div class="small">Потяните модель, чтобы повернуть. Колесо меняет масштаб.</div>
+<h2>Последний кадр</h2>
+<div id="state"></div>
+<dl>
+<div><dt>Растяжение P95</dt><dd id="p95"></dd></div>
+<div><dt>Максимум</dt><dd id="peak"></dd></div>
+<div><dt>Площадь с растяжением &gt; 5%</dt><dd id="area"></dd></div>
+<div><dt>Перепад низа</dt><dd id="hem"></dd></div>
+<div><dt>Проникновение в форму</dt><dd id="contact"></dd></div>
+</dl>
+<div class="note" id="note"></div>
+<p class="small">P95 — уровень растяжения, который не превышен на 95% исходной площади ткани. На карте показан последний кадр.</p>
+<h2>Условия расчёта</h2>
+<p class="small" id="setup"></p>
+</aside>
+</section>
+<footer>Показана расчётная модель на неподвижном манекене с закреплённой талией. Материал условный. Для оценки посадки на человеке нужна примерка.</footer>
+</main>
+<script>
+(() => {
+"use strict";
+const data=__SCENE_DATA__;
+const $=id=>document.getElementById(id);
+const m=data.metrics, fmt=(v,d=2)=>v.toFixed(d).replace(".",",");
+$("state").textContent=m.settled?"Движение затихло":"Ткань ещё движется";
+$("p95").textContent=fmt(m.tensile_p95_pct)+"%";
+$("peak").textContent=fmt(m.peak.strain_pct)+"%";
+$("area").textContent=fmt(m.area_over_5pct)+"%";
+$("hem").textContent=fmt(m.hem_range_mm)+" мм";
+$("contact").textContent=fmt(m.sampled_penetration_mm)+" мм";
+const warnings={still_moving:"Расчёт не стабилизировался.",body_penetration:"Ткань пересекает манекен.",
+ widespread_stretch:"Более 1% площади растянуто сильнее 5%.",collapsed_triangles:"Есть смятые треугольники."};
+const note=m.alerts.map(k=>warnings[k]).filter(Boolean);
+if(m.alerts.includes("local_stretch")){
+  const name=m.peak.panel==="front"?"перед":"спинка";
+  if(m.peak.touches_fixed_waist)note.push("Пик у закреплённой талии зависит от шага сетки.");
+  note.push("Пик на лекале ("+name+") в точке X = "+fmt(m.peak.flat_x_mm,1)+" мм, Y = "+fmt(m.peak.flat_y_mm,1)+" мм.");
+}
+$("note").textContent=note.join(" ");
+$("note").hidden=!note.length;
+$("setup").textContent=m.triangles+" треугольников · шаг "+data.settings.step_mm+" мм · "+data.settings.mass_g_m2+" г/м². Боковых швов — 2, вытачек — "+m.closed_darts+". Показаны "+data.steps+" шагов расчёта и исходная форма.";
+function unpack(encoded,Type){
+  const s=atob(encoded), bytes=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++) bytes[i]=s.charCodeAt(i);
+  return new Type(bytes.buffer);
+}
+const motion=unpack(data.motion,Int16Array), form=unpack(data.body,Int16Array);
+const cloth=unpack(data.fabric,Uint16Array), body=unpack(data.form,Uint16Array);
+const color=unpack(data.map,Uint8Array), canvas=$("stage"), ctx=canvas.getContext("2d");
+const frame=$("frame"), last=data.steps, size=m.vertices*3;
+frame.max=last;frame.value=last;
+let angle=.32, tilt=.08, zoom=1, mode="cloth", mannequin=true, playback=false;
+let top=-Infinity,bottom=Infinity,extent=0;
+for(const a of [form,motion.subarray(last*size)]){
+  for(let i=0;i<a.length;i+=3){
+    top=Math.max(top,a[i+1]);bottom=Math.min(bottom,a[i+1]);
+    extent=Math.max(extent,Math.hypot(a[i],a[i+2]));
+  }
+}
+let pixels,depth,w,h;
+function resize(){
+  const r=canvas.getBoundingClientRect(),ratio=Math.min(1.7,window.devicePixelRatio||1,1200/Math.max(r.width,r.height));
+  w=canvas.width=Math.max(1,Math.round(r.width*ratio));
+  h=canvas.height=Math.max(1,Math.round(r.height*ratio));
+  pixels=ctx.createImageData(w,h);depth=new Float32Array(w*h);
+  render();
+}
+function draw(verts,idx,isBody){
+  const p=new Float32Array(verts.length),n=new Float32Array(verts.length);
+  const ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
+  const scale=zoom*Math.min(.84*h/(top-bottom),.82*w/(2*extent));
+  for(let i=0;i<p.length;i+=3){
+    const x=verts[i],y=verts[i+1]-(top+bottom)/2,z=verts[i+2],d=sa*x+ca*z;
+    p[i]=w/2+(x*ca-z*sa)*scale;
+    p[i+1]=h*.485-(y*ct-d*st)*scale;
+    p[i+2]=(y*st+d*ct)*scale;
+  }
+  for(let i=0;i<idx.length;i+=3){
+    const a=3*idx[i],b=3*idx[i+1],c=3*idx[i+2];
+    const u=p[b]-p[a],v=p[b+1]-p[a+1],q=p[b+2]-p[a+2];
+    const x=p[c]-p[a],y=p[c+1]-p[a+1],z=p[c+2]-p[a+2];
+    for(let j=i;j<i+3;j++){
+      const k=idx[j]*3;
+      n[k]+=q*y-v*z;n[k+1]+=z*u-q*x;n[k+2]+=v*x-u*y;
+    }
+  }
+  const lit=new Float32Array(verts.length/3),heat=!isBody&&mode==="heat";
+  for(let i=0;i<n.length;i+=3){
+    const x=n[i],y=-n[i+1],z=n[i+2],r=Math.sqrt(x*x+y*y+z*z)||1;
+    const a=.46+.70*Math.max(0,(-.58*x+.47*y+.66*z)/r)+.43*Math.max(0,(.94*x+.29*y-.28*z)/r);
+    lit[i/3]=heat ? .9+.1*a : a;
+  }
+  const rgba=pixels.data;
+  for(let i=0;i<idx.length;i+=3){
+    const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;
+    const ax=p[a],ay=p[a+1],az=p[a+2];
+    const u=p[b]-ax,v=p[b+1]-ay,x=p[c]-ax,y=p[c+1]-ay;
+    const det=u*y-v*x;
+    if(det>=-1e-5)continue;
+    const xmin=Math.max(0,Math.ceil(Math.min(ax,p[b],p[c])));
+    const xmax=Math.min(w-1,Math.floor(Math.max(ax,p[b],p[c])));
+    const ymin=Math.max(0,Math.ceil(Math.min(ay,p[b+1],p[c+1])));
+    const ymax=Math.min(h-1,Math.floor(Math.max(ay,p[b+1],p[c+1])));
+    const red=heat?color[i]:isBody?202:33,green=heat?color[i+1]:isBody?187:107,blue=heat?color[i+2]:isBody?159:115;
+    for(let row=ymin;row<=ymax;row++)for(let col=xmin;col<=xmax;col++){
+      const s=((col-ax)*y-(row-ay)*x)/det,t=((row-ay)*u-(col-ax)*v)/det,r=1-s-t;
+      if(Math.min(s,t,r)<-1e-7) continue;
+      const z=r*az+s*p[b+2]+t*p[c+2],j=row*w+col;
+      if(z<depth[j])continue;
+      depth[j]=z;
+      const l=r*lit[idx[i]]+s*lit[idx[i+1]]+t*lit[idx[i+2]];
+      const edge=mode==="wire"&&!isBody&&Math.min(s,t,r)<.038;
+      rgba[4*j]=edge?162:l*red;rgba[4*j+1]=edge?218:l*green;
+      rgba[4*j+2]=edge?210:l*blue;rgba[4*j+3]=255;
+    }
+  }
+  if(isBody||heat)return;
+  for(const line of data.lines)for(let i=1;i<line.length;i++){
+    const a=3*line[i-1],b=3*line[i],count=Math.ceil(Math.hypot(p[b]-p[a],p[b+1]-p[a+1])*2)+1;
+    for(let k=0;k<=count;k++){
+      const t=k/count,s=1-t;
+      const x=Math.round(p[a]*s+p[b]*t),y=Math.round(p[a+1]*s+p[b+1]*t),z=p[a+2]*s+p[b+2]*t;
+      if(x<0||x>=w||y<0||y>=h)continue;
+      const j=y*w+x;
+      if(depth[j]>z+2||!isFinite(depth[j]))continue;
+      rgba[j*4]=250;rgba[j*4+1]=207;rgba[j*4+2]=142;
+    }
+  }
+}
+function render(){
+  const k=Number(frame.value);
+  pixels.data.fill(0);depth.fill(-Infinity);
+  if(mannequin)draw(form,body,true);
+  draw(motion.subarray(k*size,(k+1)*size),cloth,false);
+  ctx.putImageData(pixels,0,0);
+  $("time").textContent=fmt(data.duration*k/last)+" / "+fmt(data.duration)+" с";
+}
+let raf=0;
+function pause(){
+  playback=false;cancelAnimationFrame(raf);$("play").textContent="Пуск";
+}
+function setMode(next){
+  if(next==="heat"){pause();frame.value=last;}
+  mode=next;
+  for(const id of ["heat","wire","cloth"])$(id).setAttribute("aria-pressed",String(mode===id));
+  $("legend").hidden=mode!=="heat";
+  render();
+}
+for(const id of ["heat","wire","cloth"])$(id).onclick=()=>setMode(id);
+$("dummy").onclick=()=>{mannequin=!mannequin;$("dummy").setAttribute("aria-pressed",String(mannequin));render()};
+for(const el of document.querySelectorAll("[data-angle]"))el.onclick=()=>{
+  angle=el.dataset.angle*Math.PI/180;tilt=0;zoom=1;render();
+};
+frame.oninput=()=>{pause();if(mode==="heat")setMode("cloth");else render()};
+$("play").onclick=()=>{
+  if(playback){pause();return;}
+  if(mode==="heat")setMode("cloth");
+  if(+frame.value===last)frame.value=0;
+  const first=+frame.value,start=performance.now();
+  playback=true;$("play").textContent="Пауза";
+  function advance(now){
+    if(!playback)return;
+    frame.value=Math.min(last,first+Math.round((now-start)*last/(data.duration*1000)));
+    render();
+    if(+frame.value===last)pause();else raf=requestAnimationFrame(advance);
+  }
+  raf=requestAnimationFrame(advance);
+};
+let drag;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle,tilt]};
+canvas.onpointermove=e=>{
+  if(!drag)return;
+  angle=drag[2]-(e.clientX-drag[0])*.012;tilt=Math.max(-.72,Math.min(.72,drag[3]+(e.clientY-drag[1])*.008));render();
+};
+canvas.onlostpointercapture=()=>{drag=null};
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(2.8,Math.max(.6,zoom*Math.exp(-e.deltaY*.001)));render()};
+canvas.onkeydown=e=>{
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();angle+=e.key==="ArrowLeft"?-.14:.14;render()}
+};
+resize();
+new ResizeObserver(resize).observe(canvas);
+})();
+</script>
+</html>

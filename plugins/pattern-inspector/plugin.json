@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "pattern-inspector",
+  "version": "0.2.0",
+  "description": "Draft and check straight-skirt sewing lines, simulate 3D drape, inspect strain, and export a checked full-scale SVG."
+}

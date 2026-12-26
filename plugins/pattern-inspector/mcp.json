@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "pattern-inspector": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["--from", "${PLUGIN_ROOT}", "pattern-inspector"]
+    }
+  }
+}

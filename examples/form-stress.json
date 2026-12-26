@@ -1,0 +1,8 @@
+{
+  "unit": "cm",
+  "body": {"waist": 72, "hip": 110},
+  "ease": {"waist": 2, "hip": -8},
+  "front": {"waist": 38, "hip": 50},
+  "hip_depth": 20,
+  "side_length": 65
+}
