@@ -42,6 +42,10 @@ class CommandLine(unittest.TestCase):
             src.write_text(json.dumps(broken))
             self.assertEqual(cli("export", src, spec, dest)[0], 1)
             self.assertFalse(dest.exists())
+            scene = pathlib.Path(folder) / "drape"
+            self.assertEqual(cli("simulate", src, spec, scene)[0], 1)
+            self.assertFalse(scene.exists())
+            self.assertEqual(cli("simulate", src, spec, folder)[0], 2)
             src.write_text(doc)
             self.assertEqual(cli("export", src, spec, dest)[0], 0)
             self.assertIn("<svg", dest.read_text(encoding="utf-8"))
@@ -61,7 +65,7 @@ class Transport(unittest.TestCase):
             listing = await client.list_tools()
             self.assertEqual({t.name for t in listing.tools}, {
                 "draft_pattern", "measure_pattern", "validate_pattern",
-                "export_pattern", "check_mesh_transfer",
+                "export_pattern", "check_mesh_transfer", "simulate_pattern",
             })
             spec = json.loads((EXAMPLES / "brief.json").read_text())
             layout = json.loads((EXAMPLES / "layout.json").read_text())
@@ -73,11 +77,20 @@ class Transport(unittest.TestCase):
             self.assertEqual(measures.structured_content["hip"], 102)
             report = await client.call_tool("validate_pattern", data)
             self.assertTrue(report.structured_content["passed"])
+            simulation = await client.call_tool("simulate_pattern", {
+                **data, "settings": {"step_mm": 24}
+            })
+            self.assertFalse(simulation.is_error)
+            self.assertEqual(simulation.structured_content["status"], "simulated")
+            self.assertEqual(simulation.content[1].mime_type, "image/png")
             good = await client.call_tool("export_pattern", data)
             self.assertIn("<svg", good.structured_content["svg"])
             for p in pattern["pieces"]:
                 for node in p["outline"][-3:-1]:
                     node["p"][0] += 6
+            blocked = await client.call_tool("simulate_pattern", data)
+            self.assertEqual(blocked.structured_content["status"], "blocked_2d")
+            self.assertEqual([c.type for c in blocked.content], ["text"])
             bad = await client.call_tool("export_pattern", data)
             self.assertFalse(bad.structured_content["report"]["passed"])
             self.assertIsNone(bad.structured_content.get("svg"))

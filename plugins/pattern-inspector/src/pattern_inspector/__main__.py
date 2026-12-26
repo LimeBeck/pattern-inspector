@@ -38,6 +38,20 @@ def _run(args) -> int:
         return 0
 
     spec = _read(Spec, args.spec)
+    if args.command == "simulate":
+        from .drape.body import Settings
+        from .drape.export import write_scene
+        from .drape.simulation import simulate
+
+        folder = Path(args.output)
+        if folder.exists():
+            raise ValueError("Use a new output directory")
+        settings = _read(Settings, args.settings) if args.settings else None
+        report, scene = simulate(pattern, spec, settings)
+        if scene is not None:
+            write_scene(folder, report, scene)
+        print(report.model_dump_json(indent=2))
+        return 0 if scene is not None else 1
     if args.command == "export":
         result = export_pattern(pattern, spec)
         if result.svg is not None:
@@ -60,11 +74,14 @@ def main() -> int:
     draft = commands.add_parser("draft", help="write the generated pattern JSON to stdout")
     draft.add_argument("spec")
     draft.add_argument("layout")
-    for name in ("measure", "validate", "export"):
+    for name in ("measure", "validate", "export", "simulate"):
         command = commands.add_parser(name)
         command.add_argument("pattern")
         if name != "measure":
             command.add_argument("spec")
+        if name == "simulate":
+            command.add_argument("output", help="new directory for the 3D scene and diagnostics")
+            command.add_argument("--settings", help="optional simulation settings JSON")
         if name == "export":
             command.add_argument("output", help="new SVG path")
     args = parser.parse_args()

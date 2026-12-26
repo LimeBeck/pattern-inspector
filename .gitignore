@@ -25,3 +25,10 @@ htmlcov/
 *.blend1
 *.zprj
 *.clothcraft.json
+
+# Local drape scenes and numeric results
+*.glb
+**/viewer.html
+!plugins/pattern-inspector/src/pattern_inspector/drape/viewer.html
+**/views.png
+**/report.json
