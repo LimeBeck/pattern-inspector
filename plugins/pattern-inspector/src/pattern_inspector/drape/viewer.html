@@ -92,6 +92,7 @@ main{padding-top:15px}.stage,canvas{min-height:400px}.track{padding:12px 8px}nav
 <footer>Показана расчётная модель на неподвижном манекене с закреплённой талией. Материал условный. Для оценки посадки на человеке нужна примерка.</footer>
 </main>
 <script>
+(() => {
 "use strict";
 const data=__SCENE_DATA__;
 const $=id=>document.getElementById(id);
@@ -253,5 +254,6 @@ canvas.onkeydown=e=>{
 };
 resize();
 new ResizeObserver(resize).observe(canvas);
+})();
 </script>
 </html>

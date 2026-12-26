@@ -44,6 +44,8 @@ def main():
                 page = browser.new_page(viewport={"width": width, "height": height}, offline=True)
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto((dest / "viewer.html").as_uri())
+                assert not errors, errors
+                print("Canvas", page.locator("canvas").evaluate("el => [el.width, el.height]"))
                 check(page)
                 assert not errors, errors
                 print(f"Offline viewer passed at {width} x {height}")
